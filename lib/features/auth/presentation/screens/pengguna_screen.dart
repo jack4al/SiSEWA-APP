@@ -45,6 +45,17 @@ class _PenggunaScreenState extends ConsumerState<PenggunaScreen> {
     super.initState();
     _userList = [
       UserModelItem(
+        id: '0',
+        namaLengkap: 'Administrator Utama SISEWA',
+        username: 'superadmin',
+        email: 'sisewa.admin@upnjatim.ac.id',
+        noTelepon: '081122334455',
+        role: 'admin',
+        npmOrOrganisasi: 'Pusat Pengelola SISEWA',
+        status: 'aktif',
+        createdAt: DateTime(2026, 1, 1),
+      ),
+      UserModelItem(
         id: '1',
         namaLengkap: 'Fajar Ramadhan',
         username: 'fajar.ramadhan',
@@ -68,12 +79,12 @@ class _PenggunaScreenState extends ConsumerState<PenggunaScreen> {
       ),
       UserModelItem(
         id: '3',
-        namaLengkap: 'Admin BEM FT',
-        username: 'bemft.admin',
-        email: 'bem.teknik@univ.ac.id',
+        namaLengkap: 'Admin BEM FASILKOM',
+        username: 'bemfasilkom.admin',
+        email: 'bem.fasilkom@univ.ac.id',
         noTelepon: '081399887766',
         role: 'admin_ormawa',
-        npmOrOrganisasi: 'BEM Fakultas Teknik',
+        npmOrOrganisasi: 'Badan Eksekutif Mahasiswa Fakultas Ilmu Komputer',
         status: 'aktif',
         createdAt: DateTime(2026, 1, 5),
       ),
@@ -90,12 +101,12 @@ class _PenggunaScreenState extends ConsumerState<PenggunaScreen> {
       ),
       UserModelItem(
         id: '5',
-        namaLengkap: 'Admin HMTI',
-        username: 'hmti.admin',
-        email: 'hmti@univ.ac.id',
+        namaLengkap: 'Admin HIMASIFO',
+        username: 'himasifo.admin',
+        email: 'himasifo@univ.ac.id',
         noTelepon: '082211445566',
         role: 'admin_ormawa',
-        npmOrOrganisasi: 'Himpunan Mahasiswa TI',
+        npmOrOrganisasi: 'Himpunan Mahasiswa Sistem Informasi',
         status: 'aktif',
         createdAt: DateTime(2026, 1, 15),
       ),
@@ -142,6 +153,7 @@ class _PenggunaScreenState extends ConsumerState<PenggunaScreen> {
       final matchFilter = _selectedFilter == 'Semua' ||
           (_selectedFilter == 'Mahasiswa Penyewa' && u.role == 'penyewa') ||
           (_selectedFilter == 'Admin Ormawa' && u.role == 'admin_ormawa') ||
+          (_selectedFilter == 'Super Admin' && u.role == 'admin') ||
           (_selectedFilter == 'Aktif' && u.status == 'aktif') ||
           (_selectedFilter == 'Nonaktif' && u.status == 'nonaktif');
 
@@ -191,6 +203,7 @@ class _PenggunaScreenState extends ConsumerState<PenggunaScreen> {
                         items: const [
                           DropdownMenuItem(value: 'penyewa', child: Text('Mahasiswa Penyewa')),
                           DropdownMenuItem(value: 'admin_ormawa', child: Text('Admin Ormawa')),
+                          DropdownMenuItem(value: 'admin', child: Text('Super Admin')),
                         ],
                         onChanged: (v) => setDialogState(() => role = v!),
                       ),
@@ -572,6 +585,7 @@ class _PenggunaScreenState extends ConsumerState<PenggunaScreen> {
                       _buildFilterChip('Semua'),
                       _buildFilterChip('Mahasiswa Penyewa'),
                       _buildFilterChip('Admin Ormawa'),
+                      _buildFilterChip('Super Admin'),
                       _buildFilterChip('Aktif'),
                       _buildFilterChip('Nonaktif'),
                     ],
@@ -642,9 +656,17 @@ class _PenggunaScreenState extends ConsumerState<PenggunaScreen> {
 
   Widget _buildUserCard(UserModelItem user) {
     final isPenyewa = user.role == 'penyewa';
+    final isAdmin = user.role == 'admin';
     final isAktif = user.status == 'aktif';
 
     final initials = user.namaLengkap.split(' ').take(2).map((w) => w.isNotEmpty ? w[0] : '').join().toUpperCase();
+
+    final cardBgColor = isAdmin
+        ? AppColors.superAdminSurface
+        : (isPenyewa ? AppColors.primarySurface : const Color(0xFFFEF3C7));
+    final cardFgColor = isAdmin
+        ? AppColors.superAdminPrimary
+        : (isPenyewa ? AppColors.primary : const Color(0xFFB45309));
 
     return Container(
       padding: const EdgeInsets.all(18),
@@ -661,7 +683,7 @@ class _PenggunaScreenState extends ConsumerState<PenggunaScreen> {
             width: 48,
             height: 48,
             decoration: BoxDecoration(
-              color: isPenyewa ? AppColors.primarySurface : const Color(0xFFFEF3C7),
+              color: cardBgColor,
               borderRadius: BorderRadius.circular(16),
             ),
             alignment: Alignment.center,
@@ -670,7 +692,7 @@ class _PenggunaScreenState extends ConsumerState<PenggunaScreen> {
               style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w800,
-                color: isPenyewa ? AppColors.primary : const Color(0xFFB45309),
+                color: cardFgColor,
               ),
             ),
           ),
@@ -694,15 +716,15 @@ class _PenggunaScreenState extends ConsumerState<PenggunaScreen> {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                       decoration: BoxDecoration(
-                        color: isPenyewa ? AppColors.primarySurface : const Color(0xFFFEF3C7),
+                        color: cardBgColor,
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Text(
-                        isPenyewa ? 'Penyewa' : 'Admin Ormawa',
+                        isAdmin ? 'Super Admin' : (isPenyewa ? 'Penyewa' : 'Admin Ormawa'),
                         style: TextStyle(
                           fontSize: 10.5,
                           fontWeight: FontWeight.w700,
-                          color: isPenyewa ? AppColors.primary : const Color(0xFFB45309),
+                          color: cardFgColor,
                         ),
                       ),
                     ),
@@ -748,6 +770,18 @@ class _PenggunaScreenState extends ConsumerState<PenggunaScreen> {
           // Actions
           Row(
             children: [
+              IconButton(
+                tooltip: 'Reset Password User',
+                icon: const Icon(Icons.lock_reset_rounded, size: 20, color: AppColors.info),
+                onPressed: () {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text('Password untuk @${user.username} berhasil di-reset menjadi default!'),
+                      backgroundColor: AppColors.success,
+                    ),
+                  );
+                },
+              ),
               IconButton(
                 tooltip: 'Edit Akun',
                 icon: const Icon(Icons.edit_outlined, size: 20, color: AppColors.primary),

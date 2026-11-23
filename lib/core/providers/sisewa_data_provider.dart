@@ -1,8 +1,67 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../database.dart';
 
 // ============================================================
 // 1. DATA MODELS SINKRONISASI SISEWA
 // ============================================================
+
+class SyncOrmawa {
+  final String id;
+  final String namaOrganisasi;
+  final String singkatan;
+  final String fakultas;
+  final String jurusan;
+  final String email;
+  final String noTelepon;
+  final String alamat;
+  final String status; // 'aktif', 'nonaktif'
+  final int jumlahAdmin;
+  final DateTime createdAt;
+
+  SyncOrmawa({
+    required this.id,
+    required this.namaOrganisasi,
+    required this.singkatan,
+    required this.fakultas,
+    required this.jurusan,
+    required this.email,
+    required this.noTelepon,
+    required this.alamat,
+    required this.status,
+    required this.jumlahAdmin,
+    required this.createdAt,
+  });
+
+  SyncOrmawa copyWith({
+    String? id,
+    String? namaOrganisasi,
+    String? singkatan,
+    String? fakultas,
+    String? jurusan,
+    String? email,
+    String? noTelepon,
+    String? alamat,
+    String? status,
+    int? jumlahAdmin,
+    DateTime? createdAt,
+  }) {
+    return SyncOrmawa(
+      id: id ?? this.id,
+      namaOrganisasi: namaOrganisasi ?? this.namaOrganisasi,
+      singkatan: singkatan ?? this.singkatan,
+      fakultas: fakultas ?? this.fakultas,
+      jurusan: jurusan ?? this.jurusan,
+      email: email ?? this.email,
+      noTelepon: noTelepon ?? this.noTelepon,
+      alamat: alamat ?? this.alamat,
+      status: status ?? this.status,
+      jumlahAdmin: jumlahAdmin ?? this.jumlahAdmin,
+      createdAt: createdAt ?? this.createdAt,
+    );
+  }
+}
 
 class SyncBarang {
   final int id;
@@ -175,6 +234,7 @@ class SisewaSyncState {
   final List<SyncPengembalian> kembaliList;
   final List<SyncPembayaran> bayarList;
   final List<SyncChatMessage> chatList;
+  final List<SyncOrmawa> ormawaList;
 
   SisewaSyncState({
     required this.barangList,
@@ -182,6 +242,7 @@ class SisewaSyncState {
     required this.kembaliList,
     required this.bayarList,
     required this.chatList,
+    required this.ormawaList,
   });
 
   SisewaSyncState copyWith({
@@ -190,6 +251,7 @@ class SisewaSyncState {
     List<SyncPengembalian>? kembaliList,
     List<SyncPembayaran>? bayarList,
     List<SyncChatMessage>? chatList,
+    List<SyncOrmawa>? ormawaList,
   }) {
     return SisewaSyncState(
       barangList: barangList ?? this.barangList,
@@ -197,6 +259,7 @@ class SisewaSyncState {
       kembaliList: kembaliList ?? this.kembaliList,
       bayarList: bayarList ?? this.bayarList,
       chatList: chatList ?? this.chatList,
+      ormawaList: ormawaList ?? this.ormawaList,
     );
   }
 }
@@ -219,7 +282,7 @@ class SisewaSyncNotifier extends Notifier<SisewaSyncState> {
         stokTersedia: 4,
         kondisi: 'baik',
         deskripsi: 'Proyektor 3300 lumens resolusi XGA jernih untuk presentasi dan seminar.',
-        unitOrmawa: 'BEM Fakultas Teknik',
+        unitOrmawa: 'Badan Eksekutif Mahasiswa Fakultas Ilmu Komputer',
         fotoUrl: 'https://images.unsplash.com/photo-1517604931442-7e0c8ed2963c?w=600&auto=format&fit=crop&q=80',
       ),
       SyncBarang(
@@ -231,7 +294,7 @@ class SisewaSyncNotifier extends Notifier<SisewaSyncState> {
         stokTersedia: 2,
         kondisi: 'baik',
         deskripsi: 'Paket speaker aktif 12 inch wireless include bluetooth dan jack audio.',
-        unitOrmawa: 'Himpunan Mahasiswa TI',
+        unitOrmawa: 'Himpunan Mahasiswa Sistem Informasi',
         fotoUrl: 'https://images.unsplash.com/photo-1545454675-3531b543be5d?w=600&auto=format&fit=crop&q=80',
       ),
       SyncBarang(
@@ -243,44 +306,44 @@ class SisewaSyncNotifier extends Notifier<SisewaSyncState> {
         stokTersedia: 6,
         kondisi: 'baik',
         deskripsi: 'Mikrofon vokal nirkabel sensitivitas tinggi jangkauan sinyal hingga 30m.',
-        unitOrmawa: 'Himpunan Mahasiswa TI',
+        unitOrmawa: 'Himpunan Mahasiswa Sistem Informasi',
         fotoUrl: 'https://images.unsplash.com/photo-1590602847861-f357a9332bbc?w=600&auto=format&fit=crop&q=80',
       ),
       SyncBarang(
         id: 4,
-        namaBarang: 'Tenda Dome Pramuka 4P',
+        namaBarang: 'Tenda Dome Camping 4P',
         kategori: 'Tenda & Outdoor',
         hargaPerHari: 40000,
         stokTotal: 10,
         stokTersedia: 8,
         kondisi: 'baik',
         deskripsi: 'Tenda kemah kapasitas 4 orang bahan waterproof double layer kokoh.',
-        unitOrmawa: 'Pramuka Racana',
+        unitOrmawa: 'UKM Mahapala',
         fotoUrl: 'https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?w=600&auto=format&fit=crop&q=80',
       ),
       SyncBarang(
         id: 5,
-        namaBarang: 'Kamera DSLR Canon 80D',
-        kategori: 'Multimedia & Kamera',
-        hargaPerHari: 90000,
-        stokTotal: 4,
-        stokTersedia: 3,
+        namaBarang: 'Bola Basket Molten GG7X Official',
+        kategori: 'Olahraga & Lapangan',
+        hargaPerHari: 25000,
+        stokTotal: 12,
+        stokTersedia: 10,
         kondisi: 'baik',
-        deskripsi: 'Kamera dokumentasi semi-pro lensa kit 18-135mm IS USM sensor 24.2MP.',
-        unitOrmawa: 'UKM Multimedia',
-        fotoUrl: 'https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=600&auto=format&fit=crop&q=80',
+        deskripsi: 'Bola basket kulit composite official match FIBA approved.',
+        unitOrmawa: 'UKM Basket',
+        fotoUrl: 'https://images.unsplash.com/photo-1519861531473-9200262188bf?w=600&auto=format&fit=crop&q=80',
       ),
       SyncBarang(
         id: 6,
-        namaBarang: 'Tripod Takara Professional',
-        kategori: 'Multimedia & Kamera',
-        hargaPerHari: 25000,
-        stokTotal: 8,
-        stokTersedia: 7,
+        namaBarang: 'Papan Skor Digital Portable',
+        kategori: 'Olahraga & Lapangan',
+        hargaPerHari: 80000,
+        stokTotal: 3,
+        stokTersedia: 2,
         kondisi: 'baik',
-        deskripsi: 'Tripod kamera aluminium kokoh tinggi maks 160cm dengan pan head halus.',
-        unitOrmawa: 'UKM Multimedia',
-        fotoUrl: 'https://images.unsplash.com/photo-1582533561751-ef6f6ab93a2e?w=600&auto=format&fit=crop&q=80',
+        deskripsi: 'Scoreboard digital LED include remote control dan timer pertandingan.',
+        unitOrmawa: 'UKM Basket',
+        fotoUrl: 'https://images.unsplash.com/photo-1546519638-68e109498ffc?w=600&auto=format&fit=crop&q=80',
       ),
       SyncBarang(
         id: 7,
@@ -291,7 +354,7 @@ class SisewaSyncNotifier extends Notifier<SisewaSyncState> {
         stokTersedia: 3,
         kondisi: 'baik',
         deskripsi: 'Paket speaker aktif 15 inch pro outdoor include 2 mic wireless dan bluetooth.',
-        unitOrmawa: 'BEM Fakultas Teknik',
+        unitOrmawa: 'Badan Eksekutif Mahasiswa Fakultas Ilmu Komputer',
         fotoUrl: 'https://images.unsplash.com/photo-1545454675-3531b543be5d?w=600&auto=format&fit=crop&q=80',
       ),
       SyncBarang(
@@ -303,7 +366,7 @@ class SisewaSyncNotifier extends Notifier<SisewaSyncState> {
         stokTersedia: 5,
         kondisi: 'baik',
         deskripsi: 'Set microphone UHF dual receiver anti-noise cocok untuk MC dan moderator.',
-        unitOrmawa: 'BEM Fakultas Teknik',
+        unitOrmawa: 'Badan Eksekutif Mahasiswa Fakultas Ilmu Komputer',
         fotoUrl: 'https://images.unsplash.com/photo-1590602847861-f357a9332bbc?w=600&auto=format&fit=crop&q=80',
       ),
       SyncBarang(
@@ -315,7 +378,7 @@ class SisewaSyncNotifier extends Notifier<SisewaSyncState> {
         stokTersedia: 5,
         kondisi: 'baik',
         deskripsi: 'Screen projector 70 inch portable stand tripod mudah dipasang di ruang rapat.',
-        unitOrmawa: 'BEM Fakultas Teknik',
+        unitOrmawa: 'Badan Eksekutif Mahasiswa Fakultas Ilmu Komputer',
         fotoUrl: 'https://images.unsplash.com/photo-1517604931442-7e0c8ed2963c?w=600&auto=format&fit=crop&q=80',
       ),
     ];
@@ -328,7 +391,7 @@ class SisewaSyncNotifier extends Notifier<SisewaSyncState> {
         usernamePenyewa: 'fajar.ramadhan',
         npm: '2110631170012',
         noTelepon: '081234567890',
-        ormawaTujuan: 'BEM Fakultas Teknik',
+        ormawaTujuan: 'Badan Eksekutif Mahasiswa Fakultas Ilmu Komputer',
         keperluan: 'Seminar Nasional Teknologi AI & Robotika',
         barangId: 1,
         namaBarang: '1x Proyektor Epson EB-X400',
@@ -346,7 +409,7 @@ class SisewaSyncNotifier extends Notifier<SisewaSyncState> {
         usernamePenyewa: 'annisa.rahma',
         npm: '2210631170045',
         noTelepon: '085712349876',
-        ormawaTujuan: 'Himpunan Mahasiswa TI',
+        ormawaTujuan: 'Himpunan Mahasiswa Sistem Informasi',
         keperluan: 'Workshop Web Development & Bootcamp Frontend',
         barangId: 2,
         namaBarang: '1x Sound System Portable & 2x Mic Wireless',
@@ -364,14 +427,14 @@ class SisewaSyncNotifier extends Notifier<SisewaSyncState> {
         usernamePenyewa: 'dewi.ang',
         npm: '2110631170088',
         noTelepon: '081399887766',
-        ormawaTujuan: 'UKM Multimedia',
-        keperluan: 'Dokumentasi Acara Wisuda Sarjana Universitas',
+        ormawaTujuan: 'UKM Basket',
+        keperluan: 'Turnamen Eksternal Liga Mahasiswa',
         barangId: 5,
-        namaBarang: '1x Kamera DSLR Canon 80D & 1x Tripod Takara',
-        jumlah: 1,
+        namaBarang: '2x Bola Basket Molten GG7X Official',
+        jumlah: 2,
         tglMulai: DateTime.now().add(const Duration(days: 1)),
         tglKembali: DateTime.now().add(const Duration(days: 4)),
-        totalHarga: 180000,
+        totalHarga: 150000,
         status: 'menunggu',
         statusBayar: 'Belum Bayar (Setelah Pengembalian)',
       ),
@@ -382,10 +445,10 @@ class SisewaSyncNotifier extends Notifier<SisewaSyncState> {
         usernamePenyewa: 'rian.pratama',
         npm: '2010631170034',
         noTelepon: '082155443322',
-        ormawaTujuan: 'Pramuka Racana',
+        ormawaTujuan: 'UKM Mahapala',
         keperluan: 'Kemah Bakti Mahasiswa di Gunung Puntang',
         barangId: 4,
-        namaBarang: '2x Tenda Dome Pramuka 4P',
+        namaBarang: '2x Tenda Dome Camping 4P',
         jumlah: 2,
         tglMulai: DateTime.now().subtract(const Duration(days: 5)),
         tglKembali: DateTime.now().subtract(const Duration(days: 1)),
@@ -400,7 +463,7 @@ class SisewaSyncNotifier extends Notifier<SisewaSyncState> {
         usernamePenyewa: 'budi.santoso',
         npm: '2210631170090',
         noTelepon: '087811223344',
-        ormawaTujuan: 'BEM Fakultas Teknik',
+        ormawaTujuan: 'Badan Eksekutif Mahasiswa Fakultas Ilmu Komputer',
         keperluan: 'Peminjaman Pribadi di Luar Kampus',
         barangId: 1,
         namaBarang: '1x Proyektor Epson EB-X400',
@@ -427,7 +490,7 @@ class SisewaSyncNotifier extends Notifier<SisewaSyncState> {
         biayaKerusakan: 0,
         status: 'menunggu_kembali',
         catatanInspeksi: 'Belum dikembalikan ke sekretariat ormawa',
-        unitOrmawa: 'BEM Fakultas Teknik',
+        unitOrmawa: 'Badan Eksekutif Mahasiswa Fakultas Ilmu Komputer',
       ),
       SyncPengembalian(
         id: '2',
@@ -443,14 +506,14 @@ class SisewaSyncNotifier extends Notifier<SisewaSyncState> {
         biayaKerusakan: 50000,
         status: 'perlu_ganti_rugi',
         catatanInspeksi: 'Terlambat 1 hari. 1 mic baret di bagian switch. Menunggu verifikasi bukti ganti rugi.',
-        unitOrmawa: 'Himpunan Mahasiswa TI',
+        unitOrmawa: 'Himpunan Mahasiswa Sistem Informasi',
       ),
       SyncPengembalian(
         id: '3',
         kodeSewa: 'SW-2026-004',
         namaPenyewa: 'Rian Pratama',
         npm: '2010631170034',
-        namaBarang: 'Tenda Dome Pramuka 4P (2 Unit)',
+        namaBarang: 'Tenda Dome Camping 4P (2 Unit)',
         jumlah: 2,
         tglRencanaKembali: DateTime.now().subtract(const Duration(days: 1)),
         tglAktualKembali: DateTime.now().subtract(const Duration(days: 1)),
@@ -459,7 +522,7 @@ class SisewaSyncNotifier extends Notifier<SisewaSyncState> {
         biayaKerusakan: 0,
         status: 'diterima',
         catatanInspeksi: 'Kondisi pasak & frame lengkap, bersih, siap disimpan kembali di gudang.',
-        unitOrmawa: 'Pramuka Racana',
+        unitOrmawa: 'UKM Mahapala',
       ),
     ];
 
@@ -473,12 +536,12 @@ class SisewaSyncNotifier extends Notifier<SisewaSyncState> {
         npm: '2110631170012',
         nominal: 150000,
         jenisPembayaran: 'Pelunasan Sewa',
-        metodePembayaran: 'QRIS Ormawa (BEM FT)',
+        metodePembayaran: 'QRIS Ormawa (BEM FASILKOM)',
         tanggalBayar: DateTime.now().subtract(const Duration(days: 1)),
         status: 'lunas',
         nomorRef: 'QRIS-NMID-8849201',
         catatan: 'Pembayaran sewa proyektor seminar AI',
-        unitOrmawa: 'BEM Fakultas Teknik',
+        unitOrmawa: 'Badan Eksekutif Mahasiswa Fakultas Ilmu Komputer',
       ),
       SyncPembayaran(
         id: '2',
@@ -489,12 +552,12 @@ class SisewaSyncNotifier extends Notifier<SisewaSyncState> {
         npm: '2210631170045',
         nominal: 220000,
         jenisPembayaran: 'Pelunasan Sewa',
-        metodePembayaran: 'QRIS Ormawa (HMTI)',
+        metodePembayaran: 'QRIS Ormawa (HIMASIFO)',
         tanggalBayar: DateTime.now().subtract(const Duration(days: 2)),
         status: 'menunggu_verifikasi',
         nomorRef: 'QRIS-NMID-99238',
         catatan: 'Pelunasan sewa sound system & 2 mic setelah barang dikembalikan',
-        unitOrmawa: 'Himpunan Mahasiswa TI',
+        unitOrmawa: 'Himpunan Mahasiswa Sistem Informasi',
       ),
       SyncPembayaran(
         id: '3',
@@ -505,12 +568,12 @@ class SisewaSyncNotifier extends Notifier<SisewaSyncState> {
         npm: '2010631170034',
         nominal: 260000,
         jenisPembayaran: 'Pelunasan Sewa',
-        metodePembayaran: 'QRIS Ormawa (Pramuka)',
+        metodePembayaran: 'QRIS Ormawa (MAHAPALA)',
         tanggalBayar: DateTime.now().subtract(const Duration(days: 1)),
         status: 'lunas',
         nomorRef: 'QRIS-NMID-01492',
         catatan: 'Diterima tunai di sekretariat ormawa saat serah terima tenda',
-        unitOrmawa: 'Pramuka Racana',
+        unitOrmawa: 'UKM Mahapala',
       ),
       SyncPembayaran(
         id: '4',
@@ -526,7 +589,7 @@ class SisewaSyncNotifier extends Notifier<SisewaSyncState> {
         status: 'menunggu_verifikasi',
         nomorRef: 'QRIS-NMID-01823',
         catatan: 'Kompensasi perbaikan mic wireless baret & denda telat 1 hari',
-        unitOrmawa: 'Himpunan Mahasiswa TI',
+        unitOrmawa: 'Himpunan Mahasiswa Sistem Informasi',
       ),
     ];
 
@@ -536,20 +599,20 @@ class SisewaSyncNotifier extends Notifier<SisewaSyncState> {
         senderRole: 'penyewa',
         senderName: 'Fajar Ramadhan',
         senderUsername: 'fajar.ramadhan',
-        receiverUsername: 'bem_ft',
-        ormawaName: 'BEM Fakultas Teknik',
+        receiverUsername: 'bem_fasilkom',
+        ormawaName: 'Badan Eksekutif Mahasiswa Fakultas Ilmu Komputer',
         message:
-            'Halo Admin BEM FT, apakah proyektor Epson EB-X400 untuk seminar AI bisa saya ambil pagi ini di sekre?',
+            'Halo Admin BEM FASILKOM, apakah proyektor Epson EB-X400 untuk seminar AI bisa saya ambil pagi ini di sekre?',
         timestamp: DateTime.now().subtract(const Duration(hours: 3)),
         kodeSewaTerkait: 'SW-2026-001',
       ),
       SyncChatMessage(
         id: '2',
         senderRole: 'admin_ormawa',
-        senderName: 'Admin BEM FT',
-        senderUsername: 'bem_ft',
+        senderName: 'Admin BEM FASILKOM',
+        senderUsername: 'bem_fasilkom',
         receiverUsername: 'fajar.ramadhan',
-        ormawaName: 'BEM Fakultas Teknik',
+        ormawaName: 'Badan Eksekutif Mahasiswa Fakultas Ilmu Komputer',
         message:
             'Halo Fajar! Ya, unit proyektor dan kabel roll sudah kami siapkan di meja sekre BEM. Silakan bawa KTM fisik saat serah terima ya.',
         timestamp:
@@ -561,20 +624,20 @@ class SisewaSyncNotifier extends Notifier<SisewaSyncState> {
         senderRole: 'penyewa',
         senderName: 'Annisa Rahmawati',
         senderUsername: 'annisa.rahma',
-        receiverUsername: 'hmti',
-        ormawaName: 'Himpunan Mahasiswa TI',
+        receiverUsername: 'himasifo',
+        ormawaName: 'Himpunan Mahasiswa Sistem Informasi',
         message:
-            'Permisi min, saya sudah bayar pelunasan via QRIS HMTI untuk sewa sound system & kompensasi mic ya.',
+            'Permisi min, saya sudah bayar pelunasan via QRIS HIMASIFO untuk sewa sound system & kompensasi mic ya.',
         timestamp: DateTime.now().subtract(const Duration(minutes: 50)),
         kodeSewaTerkait: 'SW-2026-002',
       ),
       SyncChatMessage(
         id: '4',
         senderRole: 'admin_ormawa',
-        senderName: 'Bendahara HMTI',
-        senderUsername: 'hmti',
+        senderName: 'Bendahara HIMASIFO',
+        senderUsername: 'himasifo',
         receiverUsername: 'annisa.rahma',
-        ormawaName: 'Himpunan Mahasiswa TI',
+        ormawaName: 'Himpunan Mahasiswa Sistem Informasi',
         message:
             'Baik Annisa, bukti pembayaran QRIS sudah masuk dan terverifikasi di pembukuan kami.',
         timestamp: DateTime.now().subtract(const Duration(minutes: 20)),
@@ -585,26 +648,83 @@ class SisewaSyncNotifier extends Notifier<SisewaSyncState> {
         senderRole: 'penyewa',
         senderName: 'Dewi Anggraini',
         senderUsername: 'dewi.ang',
-        receiverUsername: 'ukm_multimedia',
-        ormawaName: 'UKM Multimedia',
+        receiverUsername: 'ukm_basket',
+        ormawaName: 'UKM Basket',
         message:
-            'Halo UKM Multimedia, untuk kamera DSLR Canon 80D lensanya sudah include baterai cadangan & SD card?',
+            'Halo UKM Basket, untuk peminjaman bola basket Molten GG7X apakah sudah termasuk pompa & tas bola?',
         timestamp: DateTime.now().subtract(const Duration(hours: 1)),
         kodeSewaTerkait: 'SW-2026-003',
       ),
       SyncChatMessage(
         id: '6',
         senderRole: 'admin_ormawa',
-        senderName: 'Divisi Alat Multimedia',
-        senderUsername: 'ukm_multimedia',
+        senderName: 'Pengurus UKM Basket',
+        senderUsername: 'ukm_basket',
         receiverUsername: 'dewi.ang',
-        ormawaName: 'UKM Multimedia',
+        ormawaName: 'UKM Basket',
         message:
-            'Sudah include 2 baterai full charge + SD card Sandisk 64GB Extreme Pro kak. Siap dipakai untuk dokumentasi wisuda.',
+            'Sudah include tas bola dan pompa portable kak. Siap dipakai untuk pertandingan.',
         timestamp: DateTime.now().subtract(const Duration(minutes: 40)),
         kodeSewaTerkait: 'SW-2026-003',
       ),
     ];
+
+    final initialOrmawa = [
+      SyncOrmawa(
+        id: '1',
+        namaOrganisasi: 'Badan Eksekutif Mahasiswa Fakultas Ilmu Komputer',
+        singkatan: 'BEM FASILKOM',
+        fakultas: 'FIK',
+        jurusan: 'Fakultas Ilmu Komputer',
+        email: 'bem.fasilkom@univ.ac.id',
+        noTelepon: '081234567890',
+        alamat: 'Gedung FIK Lt. 1, Ruang 102',
+        status: 'aktif',
+        jumlahAdmin: 1,
+        createdAt: DateTime(2026, 1, 10),
+      ),
+      SyncOrmawa(
+        id: '2',
+        namaOrganisasi: 'Himpunan Mahasiswa Sistem Informasi',
+        singkatan: 'HIMASIFO',
+        fakultas: 'FIK',
+        jurusan: 'Sistem Informasi',
+        email: 'himasifo@univ.ac.id',
+        noTelepon: '082211445566',
+        alamat: 'Gedung FIK Lt. 2, Ruang 204',
+        status: 'aktif',
+        jumlahAdmin: 0,
+        createdAt: DateTime(2026, 1, 15),
+      ),
+      SyncOrmawa(
+        id: '3',
+        namaOrganisasi: 'UKM Basket',
+        singkatan: 'BASKET',
+        fakultas: 'Universitas',
+        jurusan: 'Lintas Fakultas',
+        email: 'basket@univ.ac.id',
+        noTelepon: '085711223344',
+        alamat: 'Gedung PKM & Lapangan Olahraga',
+        status: 'aktif',
+        jumlahAdmin: 0,
+        createdAt: DateTime(2026, 2, 1),
+      ),
+      SyncOrmawa(
+        id: '4',
+        namaOrganisasi: 'UKM Mahapala',
+        singkatan: 'MAHAPALA',
+        fakultas: 'Universitas',
+        jurusan: 'Lintas Fakultas',
+        email: 'mahapala@univ.ac.id',
+        noTelepon: '081399887766',
+        alamat: 'Sekretariat Mahapala PKM',
+        status: 'aktif',
+        jumlahAdmin: 0,
+        createdAt: DateTime(2026, 2, 14),
+      ),
+    ];
+
+    Future.microtask(() => fetchOrmawaFromDb());
 
     return SisewaSyncState(
       barangList: initialBarang,
@@ -612,6 +732,7 @@ class SisewaSyncNotifier extends Notifier<SisewaSyncState> {
       kembaliList: initialKembali,
       bayarList: initialBayar,
       chatList: initialChat,
+      ormawaList: initialOrmawa,
     );
   }
 
@@ -1308,6 +1429,294 @@ class SisewaSyncNotifier extends Notifier<SisewaSyncState> {
     state = state.copyWith(
       barangList: state.barangList.where((b) => b.id != id).toList(),
     );
+  }
+
+  /// Update nama ormawa di seluruh ekosistem transaksi, barang, pembayaran, dan pengembalian
+  void updateOrmawaName({
+    required String oldName,
+    required String newName,
+    required String oldSingkatan,
+    required String newSingkatan,
+  }) {
+    bool matches(String target) {
+      final t = target.toLowerCase().trim();
+      final o = oldName.toLowerCase().trim();
+      final s = oldSingkatan.toLowerCase().trim();
+      if (t.isEmpty) return false;
+      return t.contains(o) || o.contains(t) || t.contains(s) || s.contains(t);
+    }
+
+    final updatedBarang = state.barangList.map((b) {
+      if (matches(b.unitOrmawa)) {
+        return SyncBarang(
+          id: b.id,
+          namaBarang: b.namaBarang,
+          kategori: b.kategori,
+          hargaPerHari: b.hargaPerHari,
+          stokTotal: b.stokTotal,
+          stokTersedia: b.stokTersedia,
+          kondisi: b.kondisi,
+          deskripsi: b.deskripsi,
+          unitOrmawa: newName,
+          fotoUrl: b.fotoUrl,
+        );
+      }
+      return b;
+    }).toList();
+
+    final updatedSewa = state.sewaList.map((s) {
+      if (matches(s.ormawaTujuan)) {
+        return SyncPenyewaan(
+          id: s.id,
+          kodeSewa: s.kodeSewa,
+          namaPenyewa: s.namaPenyewa,
+          usernamePenyewa: s.usernamePenyewa,
+          npm: s.npm,
+          noTelepon: s.noTelepon,
+          ormawaTujuan: newName,
+          keperluan: s.keperluan,
+          barangId: s.barangId,
+          namaBarang: s.namaBarang,
+          jumlah: s.jumlah,
+          tglMulai: s.tglMulai,
+          tglKembali: s.tglKembali,
+          totalHarga: s.totalHarga,
+          status: s.status,
+          statusBayar: s.statusBayar,
+          catatan: s.catatan,
+        );
+      }
+      return s;
+    }).toList();
+
+    final updatedBayar = state.bayarList.map((b) {
+      if (matches(b.unitOrmawa)) {
+        return SyncPembayaran(
+          id: b.id,
+          kodePembayaran: b.kodePembayaran,
+          kodeSewa: b.kodeSewa,
+          namaPenyewa: b.namaPenyewa,
+          usernamePenyewa: b.usernamePenyewa,
+          npm: b.npm,
+          nominal: b.nominal,
+          jenisPembayaran: b.jenisPembayaran,
+          metodePembayaran: b.metodePembayaran
+              .replaceAll(oldSingkatan, newSingkatan)
+              .replaceAll(oldName, newName),
+          tanggalBayar: b.tanggalBayar,
+          status: b.status,
+          nomorRef: b.nomorRef,
+          catatan: b.catatan,
+          unitOrmawa: newName,
+        );
+      }
+      return b;
+    }).toList();
+
+    final updatedKembali = state.kembaliList.map((k) {
+      if (matches(k.unitOrmawa)) {
+        return SyncPengembalian(
+          id: k.id,
+          kodeSewa: k.kodeSewa,
+          namaPenyewa: k.namaPenyewa,
+          npm: k.npm,
+          namaBarang: k.namaBarang,
+          jumlah: k.jumlah,
+          tglRencanaKembali: k.tglRencanaKembali,
+          tglAktualKembali: k.tglAktualKembali,
+          kondisiFisik: k.kondisiFisik,
+          dendaKeterlambatan: k.dendaKeterlambatan,
+          biayaKerusakan: k.biayaKerusakan,
+          status: k.status,
+          catatanInspeksi: k.catatanInspeksi,
+          unitOrmawa: newName,
+        );
+      }
+      return k;
+    }).toList();
+
+    state = state.copyWith(
+      barangList: updatedBarang,
+      sewaList: updatedSewa,
+      bayarList: updatedBayar,
+      kembaliList: updatedKembali,
+    );
+  }
+
+  /// Ambil data unit ormawa langsung dari MySQL phpMyAdmin
+  Future<void> fetchOrmawaFromDb() async {
+    try {
+      final conn = await Database.getConnection();
+      final result = await conn.execute(
+        "SELECT o.id_organisasi, o.nama_organisasi, o.singkatan, o.fakultas, o.jurusan, "
+        "o.alamat, o.email, o.no_telepon, o.status, "
+        "COUNT(DISTINCT uo.id_user) as jumlah_admin "
+        "FROM organisasi o "
+        "LEFT JOIN user_organisasi uo ON uo.id_organisasi = o.id_organisasi "
+        "GROUP BY o.id_organisasi "
+        "ORDER BY o.id_organisasi ASC",
+      );
+
+      if (result.rows.isNotEmpty) {
+        final loaded = result.rows.map((row) {
+          final rawStatus = row.colByName('status') ?? 'aktif';
+          return SyncOrmawa(
+            id: row.colByName('id_organisasi') ?? '0',
+            namaOrganisasi: row.colByName('nama_organisasi') ?? '',
+            singkatan: row.colByName('singkatan') ?? '',
+            fakultas: (row.colByName('fakultas') != null && row.colByName('fakultas')!.isNotEmpty)
+                ? row.colByName('fakultas')!
+                : 'Fakultas',
+            jurusan: row.colByName('jurusan') ?? '',
+            email: row.colByName('email') ?? '',
+            noTelepon: row.colByName('no_telepon') ?? '',
+            alamat: (row.colByName('alamat') != null && row.colByName('alamat')!.isNotEmpty)
+                ? row.colByName('alamat')!
+                : 'Sekretariat Kampus',
+            status: rawStatus.isEmpty ? 'aktif' : rawStatus,
+            jumlahAdmin: int.tryParse(row.colByName('jumlah_admin') ?? '0') ?? 0,
+            createdAt: DateTime.now(),
+          );
+        }).toList();
+
+        state = state.copyWith(ormawaList: loaded);
+      }
+    } catch (e) {
+      debugPrint('⚠️ Info fetchOrmawaFromDb MySQL: $e');
+    }
+  }
+
+  /// Update data ormawa secara permanen di database MySQL phpMyAdmin dan memory Riverpod
+  Future<void> updateOrmawaFull({
+    required String id,
+    required String namaOrganisasi,
+    required String singkatan,
+    required String email,
+    required String noTelepon,
+    required String alamat,
+    required String status,
+  }) async {
+    final orgId = int.tryParse(id) ?? 0;
+
+    // Cari nama lama untuk sinkronisasi relasi barang/sewa/bayar
+    final currentOrg = state.ormawaList.where((o) => o.id == id).firstOrNull;
+    final oldName = currentOrg?.namaOrganisasi ?? '';
+    final oldSingkatan = currentOrg?.singkatan ?? '';
+
+    // 1. Eksekusi UPDATE langsung ke MySQL phpMyAdmin
+    final conn = await Database.getConnection();
+    await conn.execute(
+      "UPDATE organisasi SET nama_organisasi = :nama, singkatan = :singkatan, "
+      "email = :email, no_telepon = :telp, alamat = :alamat, status = :status, updated_at = NOW() "
+      "WHERE id_organisasi = :id",
+      {
+        "nama": namaOrganisasi.trim(),
+        "singkatan": singkatan.trim(),
+        "email": email.trim(),
+        "telp": noTelepon.trim(),
+        "alamat": alamat.trim(),
+        "status": status.trim(),
+        "id": orgId,
+      },
+    );
+
+    // 2. Perbarui state ormawaList di Riverpod
+    final updatedOrmawaList = state.ormawaList.map((o) {
+      if (o.id == id) {
+        return SyncOrmawa(
+          id: o.id,
+          namaOrganisasi: namaOrganisasi.trim(),
+          singkatan: singkatan.trim(),
+          fakultas: o.fakultas,
+          jurusan: o.jurusan,
+          email: email.trim(),
+          noTelepon: noTelepon.trim(),
+          alamat: alamat.trim(),
+          status: status,
+          jumlahAdmin: o.jumlahAdmin,
+          createdAt: o.createdAt,
+        );
+      }
+      return o;
+    }).toList();
+
+    state = state.copyWith(ormawaList: updatedOrmawaList);
+
+    // 3. Sinkronkan perubahan nama ke seluruh transaksi, inventaris, dan pembayaran
+    if (oldName.isNotEmpty || oldSingkatan.isNotEmpty) {
+      updateOrmawaName(
+        oldName: oldName,
+        newName: namaOrganisasi.trim(),
+        oldSingkatan: oldSingkatan,
+        newSingkatan: singkatan.trim(),
+      );
+    }
+  }
+
+  /// Tambah data ormawa baru ke database MySQL phpMyAdmin dan memory Riverpod
+  Future<void> addOrmawaFull({
+    required String nama,
+    required String singkatan,
+    required String fakultas,
+    required String jurusan,
+    required String email,
+    required String telp,
+    required String alamat,
+  }) async {
+    final conn = await Database.getConnection();
+    final insertRes = await conn.execute(
+      "INSERT INTO organisasi (nama_organisasi, singkatan, fakultas, jurusan, email, no_telepon, alamat, status) "
+      "VALUES (:nama, :singkatan, :fakultas, :jurusan, :email, :telp, :alamat, 'aktif')",
+      {
+        "nama": nama.trim(),
+        "singkatan": singkatan.trim(),
+        "fakultas": fakultas.trim(),
+        "jurusan": jurusan.trim(),
+        "email": email.trim(),
+        "telp": telp.trim(),
+        "alamat": alamat.trim(),
+      },
+    );
+
+    final newId = insertRes.lastInsertID.toString();
+    final newOrmawa = SyncOrmawa(
+      id: newId,
+      namaOrganisasi: nama.trim(),
+      singkatan: singkatan.trim(),
+      fakultas: fakultas.trim(),
+      jurusan: jurusan.trim(),
+      email: email.trim(),
+      noTelepon: telp.trim(),
+      alamat: alamat.trim(),
+      status: 'aktif',
+      jumlahAdmin: 0,
+      createdAt: DateTime.now(),
+    );
+
+    state = state.copyWith(
+      ormawaList: [newOrmawa, ...state.ormawaList],
+    );
+  }
+
+  /// Toggle status kelembagaan aktif/nonaktif di database MySQL phpMyAdmin
+  Future<void> toggleOrmawaStatusFull(String id, String newStatus) async {
+    final conn = await Database.getConnection();
+    await conn.execute(
+      "UPDATE organisasi SET status = :status, updated_at = NOW() WHERE id_organisasi = :id",
+      {
+        "status": newStatus,
+        "id": int.tryParse(id) ?? 0,
+      },
+    );
+
+    final updated = state.ormawaList.map((o) {
+      if (o.id == id) {
+        return o.copyWith(status: newStatus);
+      }
+      return o;
+    }).toList();
+
+    state = state.copyWith(ormawaList: updated);
   }
 }
 

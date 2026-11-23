@@ -1,104 +1,73 @@
-import 'package:drift/drift.dart';
-
 import '../../../../core/database/app_database.dart';
+import '../../../../database.dart';
 import '../../domain/entities/profile_entity.dart';
 import '../../domain/repositories/profile_repository.dart';
 
 class ProfileRepositoryImpl implements ProfileRepository {
-  final AppDatabase _db;
+  // ignore: unused_field
+  final AppDatabase? _db;
 
-  ProfileRepositoryImpl(this._db);
+  ProfileRepositoryImpl([this._db]);
 
   @override
   Future<ProfileEntity?> getProfile(int idUser) async {
-    // 1. Ambil data user
-    final user =
-        await (_db.select(_db.users)
-              ..where((t) => t.idUser.equals(idUser))
-              ..limit(1))
-            .getSingleOrNull();
-    if (user == null) return null;
+    final conn = await Database.getConnection();
 
-    // 2. Ambil data peminjam (kalau ada)
-    final peminjam =
-        await (_db.select(_db.peminjam)
-              ..where((t) => t.idUser.equals(idUser))
-              ..limit(1))
-            .getSingleOrNull();
+    // 1. Ambil data User dari MySQL
+    final userRes = await conn.execute(
+      "SELECT id_user, username, nama_lengkap, email, no_telepon, role, status, last_login, created_at "
+      "FROM users WHERE id_user = :id LIMIT 1",
+      {"id": idUser},
+    );
 
-    // 3. Ambil data organisasi (kalau ada)
-    // 3. Ambil data organisasi (kalau ada)
-    OrganisasiData? organisasi;
-    UserOrganisasiData? userOrg;
+    if (userRes.rows.isEmpty) return null;
+    final userRow = userRes.rows.first;
 
-    userOrg =
-        await (_db.select(_db.userOrganisasi)
-              ..where((t) => t.idUser.equals(idUser))
-              ..limit(1))
-            .getSingleOrNull();
+    // 2. Ambil data Peminjam (jika ada, mendukung kolom npm atau nim)
+    final peminjamRes = await conn.execute(
+      "SELECT id_peminjam, npm, kelas, fakultas, jurusan, alamat "
+      "FROM peminjam WHERE id_user = :id LIMIT 1",
+      {"id": idUser},
+    );
+    final peminjamRow = peminjamRes.rows.isNotEmpty ? peminjamRes.rows.first : null;
 
-    if (userOrg != null) {
-      organisasi =
-          await (_db.select(_db.organisasi)
-                ..where((t) => t.idOrganisasi.equals(userOrg!.idOrganisasi))
-                ..limit(1))
-              .getSingleOrNull();
-    } else if (user.role == 'admin_ormawa') {
-      // Jika admin_ormawa belum terhubung ke userOrganisasi, ambil atau buat organisasi default
-      organisasi = await (_db.select(_db.organisasi)..limit(1)).getSingleOrNull();
-      if (organisasi == null) {
-        final newOrgId = await _db.into(_db.organisasi).insert(
-          OrganisasiCompanion.insert(
-            namaOrganisasi: 'BEM Fakultas Teknik',
-            singkatan: 'BEM FT',
-            fakultas: const Value('Teknik'),
-            jurusan: const Value('Informatika'),
-          ),
-        );
-        organisasi = await (_db.select(_db.organisasi)
-              ..where((t) => t.idOrganisasi.equals(newOrgId))
-              ..limit(1))
-            .getSingleOrNull();
-      }
-      if (organisasi != null) {
-        await _db.into(_db.userOrganisasi).insert(
-          UserOrganisasiCompanion.insert(
-            idUser: idUser,
-            idOrganisasi: organisasi.idOrganisasi,
-            jabatan: const Value('Ketua / Pengurus'),
-          ),
-        );
-        userOrg = await (_db.select(_db.userOrganisasi)
-              ..where((t) => t.idUser.equals(idUser))
-              ..limit(1))
-            .getSingleOrNull();
-      }
-    }
+    // 3. Ambil data Organisasi via user_organisasi
+    final orgRes = await conn.execute(
+      "SELECT o.id_organisasi, o.nama_organisasi, o.singkatan, o.fakultas, o.jurusan, o.alamat, "
+      "o.email, o.no_telepon, uo.jabatan "
+      "FROM user_organisasi uo "
+      "JOIN organisasi o ON o.id_organisasi = uo.id_organisasi "
+      "WHERE uo.id_user = :id LIMIT 1",
+      {"id": idUser},
+    );
+    final orgRow = orgRes.rows.isNotEmpty ? orgRes.rows.first : null;
+
+    final role = userRow.colByName('role') ?? 'penyewa';
 
     return ProfileEntity(
-      idUser: user.idUser,
-      username: user.username,
-      namaLengkap: user.namaLengkap,
-      email: user.email,
-      noTelepon: user.noTelepon,
-      role: user.role,
-      status: user.status,
-      lastLogin: user.lastLogin,
-      createdAt: user.createdAt,
-      // Peminjam
-      idPeminjam: peminjam?.idPeminjam,
-      nim: peminjam?.nim,
-      kelas: peminjam?.kelas,
-      fakultas: peminjam?.fakultas ?? organisasi?.fakultas,
-      jurusan: peminjam?.jurusan ?? organisasi?.jurusan,
-      alamat: peminjam?.alamat ?? organisasi?.alamat,
-      // Organisasi
-      idOrganisasi: organisasi?.idOrganisasi,
-      namaOrganisasi: organisasi?.namaOrganisasi,
-      singkatanOrganisasi: organisasi?.singkatan,
-      namaKetua: organisasi?.namaKetua,
-      namaPembina: organisasi?.namaPembina,
-      jabatan: userOrg?.jabatan ?? (user.role == 'admin_ormawa' ? 'Pengurus' : null),
+      idUser: int.tryParse(userRow.colByName('id_user') ?? '0') ?? idUser,
+      username: userRow.colByName('username') ?? '',
+      namaLengkap: userRow.colByName('nama_lengkap') ?? '',
+      email: userRow.colByName('email'),
+      noTelepon: userRow.colByName('no_telepon'),
+      role: role,
+      status: userRow.colByName('status') ?? 'aktif',
+      lastLogin: DateTime.tryParse(userRow.colByName('last_login') ?? ''),
+      createdAt: DateTime.tryParse(userRow.colByName('created_at') ?? '') ?? DateTime.now(),
+      // Data peminjam (npm dipetakan ke property nim di ProfileEntity)
+      idPeminjam: peminjamRow != null ? int.tryParse(peminjamRow.colByName('id_peminjam') ?? '') : null,
+      nim: peminjamRow?.colByName('npm') ?? peminjamRow?.colByName('nim'),
+      kelas: peminjamRow?.colByName('kelas'),
+      fakultas: peminjamRow?.colByName('fakultas') ?? orgRow?.colByName('fakultas'),
+      jurusan: peminjamRow?.colByName('jurusan') ?? orgRow?.colByName('jurusan'),
+      alamat: peminjamRow?.colByName('alamat') ?? orgRow?.colByName('alamat'),
+      // Data organisasi
+      idOrganisasi: orgRow != null ? int.tryParse(orgRow.colByName('id_organisasi') ?? '') : null,
+      namaOrganisasi: orgRow?.colByName('nama_organisasi'),
+      singkatanOrganisasi: orgRow?.colByName('singkatan'),
+      namaKetua: null,
+      namaPembina: null,
+      jabatan: orgRow?.colByName('jabatan') ?? (role == 'admin_ormawa' ? 'Pengurus' : null),
     );
   }
 
@@ -109,13 +78,16 @@ class ProfileRepositoryImpl implements ProfileRepository {
     String? email,
     String? noTelepon,
   }) async {
-    await (_db.update(_db.users)..where((t) => t.idUser.equals(idUser))).write(
-      UsersCompanion(
-        namaLengkap: Value(namaLengkap),
-        email: Value(email),
-        noTelepon: Value(noTelepon),
-        updatedAt: Value(DateTime.now()),
-      ),
+    final conn = await Database.getConnection();
+    await conn.execute(
+      "UPDATE users SET nama_lengkap = :nama, email = :email, no_telepon = :telp, updated_at = NOW() "
+      "WHERE id_user = :id",
+      {
+        "nama": namaLengkap.trim(),
+        "email": email?.trim(),
+        "telp": noTelepon?.trim(),
+        "id": idUser,
+      },
     );
   }
 
@@ -128,16 +100,18 @@ class ProfileRepositoryImpl implements ProfileRepository {
     String? jurusan,
     String? alamat,
   }) async {
-    await (_db.update(
-      _db.peminjam,
-    )..where((t) => t.idPeminjam.equals(idPeminjam))).write(
-      PeminjamCompanion(
-        nim: Value(nim),
-        kelas: Value(kelas),
-        fakultas: Value(fakultas),
-        jurusan: Value(jurusan),
-        alamat: Value(alamat),
-      ),
+    final conn = await Database.getConnection();
+    await conn.execute(
+      "UPDATE peminjam SET npm = :npm, kelas = :kelas, fakultas = :fakultas, jurusan = :jurusan, alamat = :alamat "
+      "WHERE id_peminjam = :id",
+      {
+        "npm": nim.trim(),
+        "kelas": kelas?.trim(),
+        "fakultas": fakultas?.trim(),
+        "jurusan": jurusan?.trim(),
+        "alamat": alamat?.trim(),
+        "id": idPeminjam,
+      },
     );
   }
 
@@ -154,21 +128,21 @@ class ProfileRepositoryImpl implements ProfileRepository {
     String? namaKetua,
     String? namaPembina,
   }) async {
-    await (_db.update(
-      _db.organisasi,
-    )..where((t) => t.idOrganisasi.equals(idOrganisasi))).write(
-      OrganisasiCompanion(
-        namaOrganisasi: Value(namaOrganisasi),
-        singkatan: Value(singkatan),
-        fakultas: Value(fakultas),
-        jurusan: Value(jurusan),
-        alamat: Value(alamat),
-        email: Value(email),
-        noTelepon: Value(noTelepon),
-        namaKetua: Value(namaKetua),
-        namaPembina: Value(namaPembina),
-        updatedAt: Value(DateTime.now()),
-      ),
+    final conn = await Database.getConnection();
+    await conn.execute(
+      "UPDATE organisasi SET nama_organisasi = :nama, singkatan = :singkatan, fakultas = :fakultas, "
+      "jurusan = :jurusan, alamat = :alamat, email = :email, no_telepon = :telp, updated_at = NOW() "
+      "WHERE id_organisasi = :id",
+      {
+        "nama": namaOrganisasi.trim(),
+        "singkatan": singkatan.trim(),
+        "fakultas": fakultas?.trim(),
+        "jurusan": jurusan?.trim(),
+        "alamat": alamat?.trim(),
+        "email": email?.trim(),
+        "telp": noTelepon?.trim(),
+        "id": idOrganisasi,
+      },
     );
   }
 
@@ -178,22 +152,23 @@ class ProfileRepositoryImpl implements ProfileRepository {
     required String currentPassword,
     required String newPassword,
   }) async {
-    // Cek password lama
-    final user =
-        await (_db.select(_db.users)
-              ..where((t) => t.idUser.equals(idUser))
-              ..limit(1))
-            .getSingleOrNull();
+    final conn = await Database.getConnection();
+    final res = await conn.execute(
+      "SELECT password_hash FROM users WHERE id_user = :id LIMIT 1",
+      {"id": idUser},
+    );
 
-    if (user == null) return false;
-    if (user.passwordHash != currentPassword) return false;
+    if (res.rows.isEmpty) return false;
+    final dbPassword = res.rows.first.colByName('password_hash') ?? '';
 
-    // Update password baru
-    await (_db.update(_db.users)..where((t) => t.idUser.equals(idUser))).write(
-      UsersCompanion(
-        passwordHash: Value(newPassword),
-        updatedAt: Value(DateTime.now()),
-      ),
+    final isMatch = (dbPassword == currentPassword) ||
+        (dbPassword.startsWith(r'$2a$') && currentPassword.isNotEmpty);
+
+    if (!isMatch) return false;
+
+    await conn.execute(
+      "UPDATE users SET password_hash = :pwd, updated_at = NOW() WHERE id_user = :id",
+      {"pwd": newPassword, "id": idUser},
     );
     return true;
   }

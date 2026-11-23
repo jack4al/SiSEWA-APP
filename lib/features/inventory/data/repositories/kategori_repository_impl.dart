@@ -1,48 +1,75 @@
-import 'package:drift/drift.dart';
-
 import '../../../../core/database/app_database.dart';
+import '../../../../database.dart';
 import '../../domain/entities/kategori_entity.dart';
 import '../../domain/repositories/kategori_repository.dart';
 
 class KategoriRepositoryImpl implements KategoriRepository {
-  final AppDatabase _db;
+  // ignore: unused_field
+  final AppDatabase? _db;
 
-  KategoriRepositoryImpl(this._db);
+  KategoriRepositoryImpl([this._db]);
 
   @override
   Future<List<KategoriEntity>> getAll({String? search}) async {
-    final query = _db.select(_db.kategoriBarang)
-      ..where((t) => t.statusRecord.equals('aktif'))
-      ..orderBy([(t) => OrderingTerm.asc(t.namaKategori)]);
+    final conn = await Database.getConnection();
+
+    String query =
+        "SELECT id_kategori, nama_kategori, deskripsi, status_record "
+        "FROM kategori_barang WHERE status_record = 'aktif'";
+    final params = <String, dynamic>{};
 
     if (search != null && search.trim().isNotEmpty) {
-      query.where((t) => t.namaKategori.like('%${search.trim()}%'));
+      query += " AND nama_kategori LIKE :search";
+      params["search"] = "%${search.trim()}%";
     }
 
-    final rows = await query.get();
-    return rows.map<KategoriEntity>(_toEntity).toList();
+    query += " ORDER BY nama_kategori ASC";
+
+    final result = await conn.execute(query, params);
+
+    return result.rows.map((row) {
+      return KategoriEntity(
+        idKategori: int.tryParse(row.colByName('id_kategori') ?? '0') ?? 0,
+        namaKategori: row.colByName('nama_kategori') ?? '',
+        deskripsi: row.colByName('deskripsi'),
+        statusRecord: row.colByName('status_record') ?? 'aktif',
+      );
+    }).toList();
   }
 
   @override
   Future<KategoriEntity?> getById(int id) async {
-    final row =
-        await (_db.select(_db.kategoriBarang)
-              ..where((t) => t.idKategori.equals(id))
-              ..limit(1))
-            .getSingleOrNull();
-    return row == null ? null : _toEntity(row);
+    final conn = await Database.getConnection();
+    final result = await conn.execute(
+      "SELECT id_kategori, nama_kategori, deskripsi, status_record "
+      "FROM kategori_barang WHERE id_kategori = :id LIMIT 1",
+      {"id": id},
+    );
+
+    if (result.rows.isEmpty) return null;
+    final row = result.rows.first;
+
+    return KategoriEntity(
+      idKategori: int.tryParse(row.colByName('id_kategori') ?? '0') ?? id,
+      namaKategori: row.colByName('nama_kategori') ?? '',
+      deskripsi: row.colByName('deskripsi'),
+      statusRecord: row.colByName('status_record') ?? 'aktif',
+    );
   }
 
   @override
   Future<int> create({required String namaKategori, String? deskripsi}) async {
-    return await _db
-        .into(_db.kategoriBarang)
-        .insert(
-          KategoriBarangCompanion.insert(
-            namaKategori: namaKategori,
-            deskripsi: Value(deskripsi),
-          ),
-        );
+    final conn = await Database.getConnection();
+    final result = await conn.execute(
+      "INSERT INTO kategori_barang (nama_kategori, deskripsi, status_record) "
+      "VALUES (:nama, :deskripsi, 'aktif')",
+      {
+        "nama": namaKategori.trim(),
+        "deskripsi": deskripsi?.trim(),
+      },
+    );
+
+    return result.lastInsertID.toInt();
   }
 
   @override
@@ -51,42 +78,41 @@ class KategoriRepositoryImpl implements KategoriRepository {
     required String namaKategori,
     String? deskripsi,
   }) async {
-    await (_db.update(
-      _db.kategoriBarang,
-    )..where((t) => t.idKategori.equals(idKategori))).write(
-      KategoriBarangCompanion(
-        namaKategori: Value(namaKategori),
-        deskripsi: Value(deskripsi),
-      ),
+    final conn = await Database.getConnection();
+    await conn.execute(
+      "UPDATE kategori_barang SET nama_kategori = :nama, deskripsi = :deskripsi "
+      "WHERE id_kategori = :id",
+      {
+        "nama": namaKategori.trim(),
+        "deskripsi": deskripsi?.trim(),
+        "id": idKategori,
+      },
     );
   }
 
   @override
   Future<void> softDelete(int idKategori) async {
-    await (_db.update(_db.kategoriBarang)
-          ..where((t) => t.idKategori.equals(idKategori)))
-        .write(const KategoriBarangCompanion(statusRecord: Value('nonaktif')));
+    final conn = await Database.getConnection();
+    await conn.execute(
+      "UPDATE kategori_barang SET status_record = 'nonaktif' WHERE id_kategori = :id",
+      {"id": idKategori},
+    );
   }
 
   @override
   Future<bool> isNamaTaken(String namaKategori, {int? excludeId}) async {
-    final query = _db.select(_db.kategoriBarang)
-      ..where((t) => t.namaKategori.equals(namaKategori))
-      ..where((t) => t.statusRecord.equals('aktif'));
+    final conn = await Database.getConnection();
+    String query =
+        "SELECT id_kategori FROM kategori_barang WHERE nama_kategori = :nama AND status_record = 'aktif'";
+    final params = <String, dynamic>{"nama": namaKategori.trim()};
 
     if (excludeId != null) {
-      query.where((t) => t.idKategori.equals(excludeId).not());
+      query += " AND id_kategori != :excludeId";
+      params["excludeId"] = excludeId;
     }
-    query.limit(1);
+    query += " LIMIT 1";
 
-    final row = await query.getSingleOrNull();
-    return row != null;
+    final result = await conn.execute(query, params);
+    return result.rows.isNotEmpty;
   }
-
-  KategoriEntity _toEntity(KategoriBarangData row) => KategoriEntity(
-    idKategori: row.idKategori,
-    namaKategori: row.namaKategori,
-    deskripsi: row.deskripsi,
-    statusRecord: row.statusRecord,
-  );
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/providers/sisewa_data_provider.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../domain/repositories/auth_repository.dart';
 import '../providers/auth_provider.dart';
@@ -29,6 +30,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   final _namaOrgCtrl = TextEditingController();
 
   String _role = 'penyewa';
+  String? _selectedOrmawaDropdown;
   bool _obscurePassword = true;
   bool _obscureConfirm = true;
   String? _ktmFileName;
@@ -77,7 +79,11 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
       jurusan: _jurusanCtrl.text.trim(),
       namaOrganisasi: _role == 'admin_ormawa' ? _namaOrgCtrl.text.trim() : null,
       singkatanOrganisasi: _role == 'admin_ormawa'
-          ? _generateSingkatan(_namaOrgCtrl.text.trim())
+          ? (ref.read(sisewaSyncProvider).ormawaList
+                  .where((o) => o.namaOrganisasi == _namaOrgCtrl.text.trim())
+                  .firstOrNull
+                  ?.singkatan ??
+              _generateSingkatan(_namaOrgCtrl.text.trim()))
           : null,
       ktmPath: _ktmFileName,
     );
@@ -558,39 +564,102 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   }
 
   List<Widget> _adminOrmawaFields() {
+    final syncState = ref.watch(sisewaSyncProvider);
+    final ormawaList = syncState.ormawaList;
+
     return [
-      _sectionTitle('Data Organisasi'),
+      _sectionTitle('Data Organisasi Mahasiswa'),
       const SizedBox(height: 12),
-      TextFormField(
-        controller: _namaOrgCtrl,
+      DropdownButtonFormField<String>(
+        value: _selectedOrmawaDropdown,
+        isExpanded: true,
         decoration: const InputDecoration(
-          labelText: 'Nama Organisasi',
+          labelText: 'Pilih Lembaga / Ormawa',
           prefixIcon: Icon(Icons.business_outlined),
+          hintText: 'Pilih unit ormawa yang Anda kelola',
         ),
-        validator: (v) => (v == null || v.trim().isEmpty)
-            ? 'Nama organisasi wajib diisi'
-            : null,
+        items: [
+          ...ormawaList.map((o) => DropdownMenuItem(
+                value: o.namaOrganisasi,
+                child: Text('${o.singkatan} - ${o.namaOrganisasi}', overflow: TextOverflow.ellipsis),
+              )),
+          const DropdownMenuItem(
+            value: '__custom__',
+            child: Text('+ Daftarkan Unit Ormawa Lainnya / Baru'),
+          ),
+        ],
+        onChanged: (val) {
+          setState(() {
+            _selectedOrmawaDropdown = val;
+            if (val != null && val != '__custom__') {
+              final selected = ormawaList.where((o) => o.namaOrganisasi == val).firstOrNull;
+              if (selected != null) {
+                _namaOrgCtrl.text = selected.namaOrganisasi;
+                _fakultasCtrl.text = selected.fakultas;
+                _jurusanCtrl.text = selected.jurusan;
+              }
+            } else if (val == '__custom__') {
+              _namaOrgCtrl.clear();
+              _fakultasCtrl.clear();
+              _jurusanCtrl.clear();
+            }
+          });
+        },
+        validator: (v) => (_selectedOrmawaDropdown == null) ? 'Harap pilih unit ormawa' : null,
       ),
-      const SizedBox(height: 14),
-      TextFormField(
-        controller: _fakultasCtrl,
-        decoration: const InputDecoration(
-          labelText: 'Fakultas',
-          prefixIcon: Icon(Icons.school_outlined),
+      if (_selectedOrmawaDropdown == '__custom__') ...[
+        const SizedBox(height: 14),
+        TextFormField(
+          controller: _namaOrgCtrl,
+          decoration: const InputDecoration(
+            labelText: 'Nama Lengkap Organisasi Baru',
+            hintText: 'Misal: UKM Robotika & Otomasi',
+            prefixIcon: Icon(Icons.business_outlined),
+          ),
+          validator: (v) => (v == null || v.trim().isEmpty) ? 'Nama organisasi wajib diisi' : null,
         ),
-        validator: (v) =>
-            (v == null || v.trim().isEmpty) ? 'Fakultas wajib diisi' : null,
-      ),
-      const SizedBox(height: 14),
-      TextFormField(
-        controller: _jurusanCtrl,
-        decoration: const InputDecoration(
-          labelText: 'Jurusan / Program Studi',
-          prefixIcon: Icon(Icons.book_outlined),
+        const SizedBox(height: 14),
+        TextFormField(
+          controller: _fakultasCtrl,
+          decoration: const InputDecoration(
+            labelText: 'Fakultas / Naungan',
+            hintText: 'Fakultas / Universitas',
+            prefixIcon: Icon(Icons.school_outlined),
+          ),
+          validator: (v) => (v == null || v.trim().isEmpty) ? 'Fakultas wajib diisi' : null,
         ),
-        validator: (v) =>
-            (v == null || v.trim().isEmpty) ? 'Jurusan wajib diisi' : null,
-      ),
+        const SizedBox(height: 14),
+        TextFormField(
+          controller: _jurusanCtrl,
+          decoration: const InputDecoration(
+            labelText: 'Jurusan / Program Studi',
+            hintText: 'Sistem Informasi (opsional jika tingkat Univ)',
+            prefixIcon: Icon(Icons.book_outlined),
+          ),
+        ),
+      ] else if (_selectedOrmawaDropdown != null) ...[
+        const SizedBox(height: 12),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          decoration: BoxDecoration(
+            color: AppColors.primarySurface,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: AppColors.primary.withValues(alpha: 0.2)),
+          ),
+          child: Row(
+            children: [
+              const Icon(Icons.verified_outlined, size: 18, color: AppColors.primary),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  'Fakultas: ${_fakultasCtrl.text.isNotEmpty ? _fakultasCtrl.text : "FIK"} • Jurusan: ${_jurusanCtrl.text.isNotEmpty ? _jurusanCtrl.text : "Lintas Jurusan"}',
+                  style: const TextStyle(fontSize: 12, color: AppColors.primary, fontWeight: FontWeight.w600),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
     ];
   }
 

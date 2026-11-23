@@ -26,9 +26,24 @@ class AppSidebar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // Memisahkan menu SISEWA: Operasional (MENU) dan Administrasi (GENERAL)
-    final operasionalRoutes = ['/dashboard', '/barang', '/kategori', '/penyewaan', '/pengembalian', '/chat'];
-    final mainMenu = menus.where((m) => operasionalRoutes.contains(m.route)).toList();
-    final generalMenu = menus.where((m) => !operasionalRoutes.contains(m.route) && m.route != '/profil').toList();
+    final operasionalRoutes = [
+      '/dashboard',
+      '/ormawa',
+      '/rekap',
+      '/barang',
+      '/kategori',
+      '/penyewaan',
+      '/pengembalian',
+      '/chat',
+    ];
+    final mainMenu = menus
+        .where((m) => operasionalRoutes.contains(m.route))
+        .toList();
+    final generalMenu = menus
+        .where(
+          (m) => !operasionalRoutes.contains(m.route) && m.route != '/profil',
+        )
+        .toList();
 
     return AnimatedContainer(
       duration: const Duration(milliseconds: 200),
@@ -36,12 +51,14 @@ class AppSidebar extends StatelessWidget {
       width: collapsed ? 76 : 240,
       decoration: const BoxDecoration(
         color: AppColors.sidebarBg,
-        border: Border(right: BorderSide(color: AppColors.sidebarBorder, width: 1)),
+        border: Border(
+          right: BorderSide(color: AppColors.sidebarBorder, width: 1),
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // ===== 1. LOGO BRAND (Donezo Concentric Style) =====
+          // ===== 1. LOGO BRAND  =====
           Container(
             height: 76,
             padding: EdgeInsets.symmetric(horizontal: collapsed ? 16 : 24),
@@ -136,7 +153,7 @@ class AppSidebar extends StatelessWidget {
     );
   }
 
-  /// Logo bergaya lingkaran konsentris hijau Donezo
+  /// Logo SISEWA
   Widget _buildConcentricLogo() {
     return Container(
       width: 36,
@@ -164,14 +181,14 @@ class AppSidebar extends StatelessWidget {
   Widget _buildDonezoMenuItem(MenuItem menu, bool isActive) {
     final title = isPenyewa
         ? (menu.route == '/dashboard'
-            ? 'Katalog Sewa'
-            : menu.route == '/penyewaan'
-                ? 'Sewa Saya'
-                : menu.route == '/pembayaran'
-                    ? 'Pembayaran Saya'
-                    : menu.route == '/chat'
-                        ? 'Chat Ormawa'
-                        : menu.label)
+              ? 'Katalog Sewa'
+              : menu.route == '/penyewaan'
+              ? 'Sewa Saya'
+              : menu.route == '/pembayaran'
+              ? 'Pembayaran Saya'
+              : menu.route == '/chat'
+              ? 'Chat Ormawa'
+              : menu.label)
         : (menu.route == '/chat' ? 'Chat Penyewa' : menu.label);
 
     return Padding(
@@ -189,7 +206,9 @@ class AppSidebar extends StatelessWidget {
                     child: Icon(
                       menu.icon,
                       size: 20,
-                      color: isActive ? AppColors.primary : AppColors.textSecondary,
+                      color: isActive
+                          ? AppColors.primary
+                          : AppColors.textSecondary,
                     ),
                   )
                 : Row(
@@ -211,7 +230,9 @@ class AppSidebar extends StatelessWidget {
                       Icon(
                         menu.icon,
                         size: 20,
-                        color: isActive ? AppColors.primary : AppColors.textSecondary,
+                        color: isActive
+                            ? AppColors.primary
+                            : AppColors.textSecondary,
                       ),
                       const SizedBox(width: 12),
                       Expanded(
@@ -219,8 +240,12 @@ class AppSidebar extends StatelessWidget {
                           title,
                           style: TextStyle(
                             fontSize: 14,
-                            fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
-                            color: isActive ? AppColors.textPrimary : AppColors.textSecondary,
+                            fontWeight: isActive
+                                ? FontWeight.w700
+                                : FontWeight.w500,
+                            color: isActive
+                                ? AppColors.textPrimary
+                                : AppColors.textSecondary,
                           ),
                           overflow: TextOverflow.ellipsis,
                           maxLines: 1,
@@ -256,7 +281,9 @@ class AppSidebar extends StatelessWidget {
                     child: Icon(
                       icon,
                       size: 20,
-                      color: isActive ? AppColors.primary : (color ?? AppColors.textSecondary),
+                      color: isActive
+                          ? AppColors.primary
+                          : (color ?? AppColors.textSecondary),
                     ),
                   )
                 : Row(
@@ -277,7 +304,9 @@ class AppSidebar extends StatelessWidget {
                       Icon(
                         icon,
                         size: 20,
-                        color: isActive ? AppColors.primary : (color ?? AppColors.textSecondary),
+                        color: isActive
+                            ? AppColors.primary
+                            : (color ?? AppColors.textSecondary),
                       ),
                       const SizedBox(width: 12),
                       Expanded(
@@ -285,8 +314,12 @@ class AppSidebar extends StatelessWidget {
                           label,
                           style: TextStyle(
                             fontSize: 14,
-                            fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
-                            color: isActive ? AppColors.textPrimary : (color ?? AppColors.textSecondary),
+                            fontWeight: isActive
+                                ? FontWeight.w700
+                                : FontWeight.w500,
+                            color: isActive
+                                ? AppColors.textPrimary
+                                : (color ?? AppColors.textSecondary),
                           ),
                           overflow: TextOverflow.ellipsis,
                           maxLines: 1,

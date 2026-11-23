@@ -1,0 +1,86 @@
+// ==============================================================================
+// SISEWA ERD (Database Markup Language - DBML)
+// Gunakan di: https://dbdiagram.io
+// ==============================================================================
+
+Table organisasi {
+  id_organisasi int [pk, increment]
+  nama_organisasi varchar(100) [not null]
+  singkatan varchar(20) [not null]
+  email varchar(100)
+  no_telepon varchar(20)
+}
+
+Table kategori_barang {
+  id_kategori int [pk, increment]
+  nama_kategori varchar(100) [not null]
+  deskripsi text
+}
+
+Table barang {
+  id_barang int [pk, increment]
+  id_organisasi int [not null, ref: > organisasi.id_organisasi]
+  id_kategori int [not null, ref: > kategori_barang.id_kategori]
+  nama_barang varchar(150) [not null]
+  stok_total int [default: 0]
+  stok_tersedia int [default: 0]
+  harga_per_hari decimal(12,2) [not null]
+  foto_barang varchar(255)
+}
+
+Table users {
+  id_user int [pk, increment]
+  username varchar(50) [unique, not null]
+  nama_lengkap varchar(100) [not null]
+  email varchar(100)
+  no_telepon varchar(20)
+  role varchar(30) [not null, note: 'admin, admin_ormawa, penyewa']
+  status varchar(20) [default: 'aktif']
+}
+
+Table penyewaan {
+  id_sewa int [pk, increment]
+  kode_sewa varchar(50) [unique, not null]
+  id_user int [not null, ref: > users.id_user]
+  id_organisasi int [not null, ref: > organisasi.id_organisasi]
+  tgl_sewa datetime [not null]
+  tgl_kembali_rec datetime [not null]
+  status_sewa varchar(30) [default: 'menunggu']
+  total_harga decimal(12,2) [default: 0]
+}
+
+Table detail_penyewaan {
+  id_detail int [pk, increment]
+  id_sewa int [not null, ref: > penyewaan.id_sewa]
+  id_barang int [not null, ref: > barang.id_barang]
+  jumlah int [default: 1]
+  harga_satuan decimal(12,2) [not null]
+  sub_total decimal(12,2) [not null]
+}
+
+Table pengembalian {
+  id_pengembalian int [pk, increment]
+  id_sewa int [not null, ref: > penyewaan.id_sewa]
+  tgl_kembali_akt datetime
+  denda_total decimal(12,2) [default: 0]
+  kondisi_kembali varchar(100)
+}
+
+Table pembayaran {
+  id_pembayaran int [pk, increment]
+  id_sewa int [not null, ref: > penyewaan.id_sewa]
+  metode_bayar varchar(50) [not null]
+  jumlah_bayar decimal(12,2) [not null]
+  status_bayar varchar(30) [default: 'pending']
+  bukti_bayar varchar(255)
+}
+
+Table chat_message {
+  id_chat int [pk, increment]
+  id_sender int [not null, ref: > users.id_user]
+  id_receiver int [not null, ref: > users.id_user]
+  id_organisasi int [ref: > organisasi.id_organisasi]
+  id_sewa int [ref: > penyewaan.id_sewa]
+  message text [not null]
+  timestamp datetime [default: `now()`]
+}

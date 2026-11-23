@@ -8,6 +8,7 @@ import '../../../../core/widgets/app_topbar.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../../auth/presentation/providers/profile_provider.dart';
 import '../../../auth/presentation/screens/profile_screen.dart';
+import '../../../auth/presentation/screens/pengguna_screen.dart';
 import '../../../chat/presentation/screens/chat_screen.dart';
 import '../../../inventory/presentation/screens/barang_screen.dart';
 import '../../../inventory/presentation/screens/kategori_screen.dart';
@@ -17,6 +18,11 @@ import '../../../rentals/presentation/screens/civitas_dashboard_screen.dart';
 import '../../../rentals/presentation/screens/civitas_sewa_screen.dart';
 import '../../../rentals/presentation/screens/pengembalian_screen.dart';
 import '../../../rentals/presentation/screens/penyewaan_screen.dart';
+import '../../../super_admin/presentation/screens/super_admin_dashboard_screen.dart';
+import '../../../super_admin/presentation/screens/ormawa_screen.dart';
+import '../../../super_admin/presentation/screens/rekap_transaksi_screen.dart';
+import '../../../super_admin/presentation/screens/log_aktivitas_screen.dart';
+import '../../../super_admin/presentation/screens/pengaturan_sistem_screen.dart';
 import 'dashboard_screen.dart';
 import 'laporan_screen.dart';
 
@@ -74,7 +80,7 @@ class _MainShellState extends ConsumerState<MainShell> {
                 ),
 
                 // Konten halaman
-                Expanded(child: _buildContent(isPenyewa)),
+                Expanded(child: _buildContent(isPenyewa, user?.isSuperAdmin == true)),
               ],
             ),
           ),
@@ -83,7 +89,33 @@ class _MainShellState extends ConsumerState<MainShell> {
     );
   }
 
-  Widget _buildContent(bool isPenyewa) {
+  Widget _buildContent(bool isPenyewa, bool isSuperAdmin) {
+    // Mode Khusus Super Administrator: Pemantauan ekosistem, ormawa, pengguna, & rekap
+    if (isSuperAdmin) {
+      switch (_activeRoute) {
+        case '/dashboard':
+          return const SuperAdminDashboardScreen();
+        case '/pengguna':
+          return const PenggunaScreen();
+        case '/ormawa':
+          return const OrmawaScreen();
+        case '/rekap':
+          return const RekapTransaksiScreen();
+        case '/log':
+          return const LogAktivitasScreen();
+        case '/pengaturan':
+          return const PengaturanSistemScreen();
+        case '/chat':
+          return const ChatScreen();
+        case '/profil':
+          return ProfileScreen(
+            onBack: () => setState(() => _activeRoute = '/dashboard'),
+          );
+        default:
+          return const SuperAdminDashboardScreen();
+      }
+    }
+
     // Mode Khusus Civitas (Penyewa): Fitur terpadu penyewa
     if (isPenyewa) {
       switch (_activeRoute) {

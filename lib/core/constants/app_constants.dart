@@ -1,7 +1,7 @@
 class AppConstants {
   AppConstants._();
 
-  // ===== APP INFO =====
+  // ===== APP INFO ===== \\
   static const String appName = 'SISEWA';
   static const String appFullName = 'Sistem Informasi Penyewaan Barang Ormawa';
   static const String appVersion = '1.0.0';
@@ -17,7 +17,7 @@ class AppConstants {
   static const String statusAktif = 'aktif';
   static const String statusNonaktif = 'nonaktif';
 
-  // ===== STATUS PENYEWAAN =====
+  // ===== STATUS PENYEWAAN ===== \\
   static const String statusMenunggu = 'menunggu';
   static const String statusDisetujui = 'disetujui';
   static const String statusDitolak = 'ditolak';
@@ -25,7 +25,7 @@ class AppConstants {
   static const String statusDikembalikan = 'dikembalikan';
   static const String statusTerlambat = 'terlambat';
 
-  // ===== STATUS PEMBAYARAN =====
+  // ===== STATUS PEMBAYARAN ===== \\
   static const String statusPending = 'pending';
   static const String statusLunas = 'lunas';
   static const String statusGagal = 'gagal';

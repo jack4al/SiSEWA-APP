@@ -53,4 +53,11 @@ class AppColors {
   static const Color sidebarActivePill = Color(0xFF164E3D);
   static const Color sidebarText = Color(0xFF111827);
   static const Color sidebarTextMuted = Color(0xFF6B7280);
+
+  // ===== SUPER ADMIN ACCENTS (Royal Indigo) =====
+  static const Color superAdminPrimary = Color(0xFF4F46E5); // Indigo-600
+  static const Color superAdminDark = Color(0xFF3730A3);    // Indigo-800
+  static const Color superAdminLight = Color(0xFF818CF8);   // Indigo-400
+  static const Color superAdminSurface = Color(0xFFEEF2FF); // Indigo-50
+  static const Color superAdminBorder = Color(0xFFC7D2FE);  // Indigo-200
 }

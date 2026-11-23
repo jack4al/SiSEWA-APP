@@ -46,3 +46,24 @@ Aplikasi ini mendigitalisasi proses peminjaman peralatan, pencegahan bentrok jad
 * **Filter Periode Laporan:** Fleksibilitas penarikan data transaksi berdasarkan bulan berjalan (*Bulan Ini*) maupun bulan sebelumnya (*Bulan Lalu*).
 * **Statistik Utilisasi Aset:** Ringkasan kondisi aset inventaris (unit siap sewa vs unit aktif digunakan).
 * **Pembukuan Kas Otomatis:** Akumulasi total penerimaan kas pelunasan valid dan tabel log transaksi komprehensif yang siap digunakan sebagai lampiran Laporan Pertanggungjawaban (LPJ).
+
+## Visualisasi Data & Pelaporan (Charts)
+
+Berikut adalah 4 jenis chart yang diimplementasikan pada modul analitik dan pelaporan data SISEWA:
+
+### 1. Vertical Bar Chart – Aktivitas Transaksi per Ormawa
+![Vertical Bar Chart](docs/images/charts/vertical_bar_and_donut_chart.jpg)
+Chart ini memvisualisasikan frekuensi dan volume peminjaman barang di setiap unit ormawa untuk mengukur tingkat keaktifan sirkulasi peralatan secara komparatif.
+
+### 2. Donut / Pie Chart – Distribusi Status Transaksi
+![Donut Chart](docs/images/charts/vertical_bar_and_donut_chart.jpg)
+Chart ini menampilkan proporsi persentase status transaksi sewa mahasiswa secara menyeluruh, mencakup status selesai, sedang berjalan, menunggu review, hingga ditolak.
+
+### 3. Horizontal Bar Chart – Distribusi Unit Aset Inventaris per Ormawa
+![Horizontal Bar Chart](docs/images/charts/horizontal_bar_chart.png)
+Chart ini membandingkan sebaran kuantitas dan persentase unit aset inventaris yang dimiliki serta dikelola oleh masing-masing organisasi mahasiswa di lingkungan kampus.
+
+### 4. Line Chart – Tren Penerimaan Kas Masuk Platform
+![Line Chart](docs/images/charts/line_chart.jpg)
+Chart ini menggambarkan tren fluktuasi dan pertumbuhan akumulasi penerimaan kas masuk dari pelunasan sewa lintas ormawa secara berkala setiap bulannya.
+

@@ -30,40 +30,75 @@ class AppMenus {
       icon: Icons.dashboard_outlined,
       route: '/dashboard',
     ),
+    // ===== MENU KHUSUS SUPER ADMIN =====
+    MenuItem(
+      label: 'Pengguna',
+      icon: Icons.manage_accounts_outlined,
+      route: '/pengguna',
+      allowedRoles: [AppConstants.roleSuperAdmin],
+    ),
+    MenuItem(
+      label: 'Ormawa',
+      icon: Icons.groups_2_outlined,
+      route: '/ormawa',
+      allowedRoles: [AppConstants.roleSuperAdmin],
+    ),
+    MenuItem(
+      label: 'Rekap Transaksi',
+      icon: Icons.assessment_outlined,
+      route: '/rekap',
+      allowedRoles: [AppConstants.roleSuperAdmin],
+    ),
+    MenuItem(
+      label: 'Log Aktivitas',
+      icon: Icons.history_edu_outlined,
+      route: '/log',
+      allowedRoles: [AppConstants.roleSuperAdmin],
+    ),
+    MenuItem(
+      label: 'Pengaturan',
+      icon: Icons.tune_outlined,
+      route: '/pengaturan',
+      allowedRoles: [AppConstants.roleSuperAdmin],
+    ),
+    // ===== MENU KHUSUS ADMIN ORMAWA =====
     MenuItem(
       label: 'Barang',
       icon: Icons.inventory_2_outlined,
       route: '/barang',
-      allowedRoles: [AppConstants.roleAdminOrmawa, AppConstants.roleSuperAdmin],
+      allowedRoles: [AppConstants.roleAdminOrmawa],
     ),
     MenuItem(
       label: 'Kategori',
       icon: Icons.category_outlined,
       route: '/kategori',
-      allowedRoles: [AppConstants.roleAdminOrmawa, AppConstants.roleSuperAdmin],
+      allowedRoles: [AppConstants.roleAdminOrmawa],
     ),
     MenuItem(
       label: 'Penyewaan',
       icon: Icons.assignment_outlined,
       route: '/penyewaan',
+      allowedRoles: [AppConstants.roleAdminOrmawa, AppConstants.rolePenyewa],
     ),
     MenuItem(
       label: 'Pengembalian',
       icon: Icons.assignment_return_outlined,
       route: '/pengembalian',
-      allowedRoles: [AppConstants.roleAdminOrmawa, AppConstants.roleSuperAdmin],
+      allowedRoles: [AppConstants.roleAdminOrmawa],
     ),
     MenuItem(
       label: 'Pembayaran',
       icon: Icons.payments_outlined,
       route: '/pembayaran',
+      allowedRoles: [AppConstants.roleAdminOrmawa, AppConstants.rolePenyewa],
     ),
     MenuItem(
       label: 'Laporan',
       icon: Icons.bar_chart_outlined,
       route: '/laporan',
-      allowedRoles: [AppConstants.roleAdminOrmawa, AppConstants.roleSuperAdmin],
+      allowedRoles: [AppConstants.roleAdminOrmawa],
     ),
+    // ===== MENU BERSAMA =====
     MenuItem(
       label: 'Pesan',
       icon: Icons.chat_bubble_outline_rounded,

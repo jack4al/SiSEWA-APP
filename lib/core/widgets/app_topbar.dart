@@ -49,6 +49,11 @@ class AppTopbar extends StatelessWidget {
       '/pengembalian' => 'Pengembalian & Denda',
       '/pembayaran' => user?.isPenyewa == true ? 'Pembayaran Saya' : 'Verifikasi Pembayaran',
       '/laporan' => 'Laporan & Rekapitulasi',
+      '/ormawa' => 'Manajemen Organisasi Mahasiswa',
+      '/rekap' => 'Rekapitulasi Transaksi Makro',
+      '/pengguna' => 'Manajemen Pengguna Sistem',
+      '/log' => 'Log Aktivitas Sistem',
+      '/pengaturan' => 'Pengaturan & Konfigurasi Sistem',
       '/chat' => 'Pesan & Konsultasi',
       '/profil' => 'Profil Pengguna',
       _ => 'SISEWA',
@@ -58,6 +63,9 @@ class AppTopbar extends StatelessWidget {
   String _getSubtitle() {
     final route = activeRoute ?? '/dashboard';
     if (route == '/dashboard') {
+      if (user?.isSuperAdmin == true) {
+        return 'Pantau ekosistem SISEWA, utilisasi aset, dan transaksi lintas ormawa.';
+      }
       if (user?.isPenyewa == true) {
         return 'Jelajahi aset ormawa kampus, ajukan sewa dengan mudah.';
       }
@@ -78,6 +86,11 @@ class AppTopbar extends StatelessWidget {
           ? 'Unggah bukti bayar dan periksa tagihan sewa'
           : 'Verifikasi bukti transfer, QRIS, dan setoran tunai',
       '/laporan' => 'Statistik transaksi sewa dan rekapitulasi kas ormawa',
+      '/ormawa' => 'Kelola pendaftaran, struktur legalitas, dan status unit ormawa kampus',
+      '/rekap' => 'Pemantauan arus kas, performa penyewaan, dan log transaksi makro',
+      '/pengguna' => 'Kelola akun civitas, hak akses admin ormawa, dan status akun',
+      '/log' => 'Audit trail aktivitas, keamanan login, dan riwayat operasional sistem',
+      '/pengaturan' => 'Master data kategori, informasi aplikasi, dan profil super admin',
       '/chat' => 'Komunikasi langsung seputar sewa & koordinasi barang',
       '/profil' => 'Informasi akun dan manajemen sesi Anda',
       _ => 'Sistem Informasi Penyewaan Barang & Inventaris Ormawa',

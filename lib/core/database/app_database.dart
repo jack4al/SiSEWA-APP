@@ -20,8 +20,6 @@ class Organisasi extends Table {
   TextColumn get alamat => text().nullable()();
   TextColumn get email => text().nullable()();
   TextColumn get noTelepon => text().nullable()();
-  TextColumn get namaKetua => text().nullable()();
-  TextColumn get namaPembina => text().nullable()();
   TextColumn get logoPath => text().nullable()();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
   DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
@@ -332,14 +330,14 @@ class AppDatabase extends _$AppDatabase {
     await batch((b) {
       b.insertAll(organisasi, [
         OrganisasiCompanion.insert(
-          namaOrganisasi: 'Badan Eksekutif Mahasiswa Fakultas Teknik',
-          singkatan: 'BEM FT',
-          fakultas: const Value('Teknik'),
+          namaOrganisasi: 'Badan Eksekutif Mahasiswa Fakultas Ilmu Komputer',
+          singkatan: 'BEM FASILKOM',
+          fakultas: const Value('FIK'),
         ),
         OrganisasiCompanion.insert(
           namaOrganisasi: 'Himpunan Mahasiswa Teknik Informatika',
           singkatan: 'HMTI',
-          fakultas: const Value('Teknik'),
+          fakultas: const Value('FIK'),
         ),
         OrganisasiCompanion.insert(
           namaOrganisasi: 'UKM Multimedia',

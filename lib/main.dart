@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import 'core/database/app_database.dart';
 import 'core/database/database_provider.dart';
 import 'core/theme/app_theme.dart';
@@ -10,12 +11,35 @@ import 'features/dashboard/presentation/screens/main_shell.dart';
 
 import 'package:intl/date_symbol_data_local.dart';
 
+// 1. Tambahkan import database MySQL
+import 'database.dart';
+
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-
   await initializeDateFormatting('id_ID', null);
 
-  // Inisialisasi database
+  // ============================================================
+  // TES KONEKSI KE PHPMYADMIN (MySQL)
+  // ============================================================
+  try {
+    final conn = await Database.getConnection();
+    final result = await conn.execute(
+      "SELECT nama_barang, stok_tersedia FROM barang LIMIT 2",
+    );
+    debugPrint('----------------------------------------------------');
+    debugPrint('🔌 STATUS: BERHASIL TERHUBUNG KE PHPMYADMIN!');
+    for (final row in result.rows) {
+      debugPrint(
+        '📦 Barang: ${row.colByName("nama_barang")} | Stok: ${row.colByName("stok_tersedia")}',
+      );
+    }
+    debugPrint('----------------------------------------------------');
+  } catch (e) {
+    debugPrint('❌ GAGAL TERHUBUNG KE PHPMYADMIN: $e');
+  }
+  // ============================================================
+
+  // Inisialisasi database lokal (sementara masih dipertahankan agar tidak error)
   final db = AppDatabase();
   await db.seedDefaultData();
   debugPrint('✅ Database SISEWA siap digunakan!');
@@ -27,6 +51,10 @@ void main() async {
     ),
   );
 }
+
+// ============================================================
+// KODE DI BAWAH INI TETAP DIPERTAHANKAN (JANGAN DIHAPUS)
+// ============================================================
 
 class SisewaApp extends ConsumerStatefulWidget {
   const SisewaApp({super.key});
@@ -61,7 +89,7 @@ class _SisewaAppState extends ConsumerState<SisewaApp> {
     return switch (state) {
       AuthInitial() => const _SplashScreen(),
       AuthLoading() => const _SplashScreen(),
-      AuthAuthenticated() => const MainShell(), // ← Ubah dari DashboardScreen
+      AuthAuthenticated() => const MainShell(),
       AuthUnauthenticated() => const LoginScreen(),
       AuthError() => const LoginScreen(),
     };
