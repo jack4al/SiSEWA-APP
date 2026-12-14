@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../theme/app_colors.dart';
-import '../../features/auth/domain/entities/user_entity.dart';
+import '../app_theme.dart';
+import '../../features/autentikasi/domain/entities/user_entitas.dart';
 
 class AppTopbar extends StatelessWidget {
   final UserEntity? user;

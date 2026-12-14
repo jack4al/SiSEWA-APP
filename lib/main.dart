@@ -1,18 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'core/database/app_database.dart';
-import 'core/database/database_provider.dart';
-import 'core/theme/app_theme.dart';
-import 'core/theme/app_colors.dart';
-import 'features/auth/presentation/providers/auth_provider.dart';
-import 'features/auth/presentation/screens/login_screen.dart';
+import 'core/app_theme.dart';
+import 'features/autentikasi/presentation/providers/autentikasi_provider.dart';
+import 'features/autentikasi/presentation/screens/login_halaman.dart';
 import 'features/dashboard/presentation/screens/main_shell.dart';
 
 import 'package:intl/date_symbol_data_local.dart';
 
-// 1. Tambahkan import database MySQL
-import 'database.dart';
+// Koneksi database MySQL
+import 'core/mysql_database.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -39,22 +36,14 @@ void main() async {
   }
   // ============================================================
 
-  // Inisialisasi database lokal (sementara masih dipertahankan agar tidak error)
-  final db = AppDatabase();
-  await db.seedDefaultData();
   debugPrint('✅ Database SISEWA siap digunakan!');
 
   runApp(
-    ProviderScope(
-      overrides: [databaseProvider.overrideWithValue(db)],
-      child: const SisewaApp(),
+    const ProviderScope(
+      child: SisewaApp(),
     ),
   );
 }
-
-// ============================================================
-// KODE DI BAWAH INI TETAP DIPERTAHANKAN (JANGAN DIHAPUS)
-// ============================================================
 
 class SisewaApp extends ConsumerStatefulWidget {
   const SisewaApp({super.key});

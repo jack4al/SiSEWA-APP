@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../constants/menu_items.dart';
-import '../theme/app_colors.dart';
+import '../app_constants.dart';
+import '../app_theme.dart';
 
 class AppSidebar extends StatelessWidget {
   final bool collapsed;
